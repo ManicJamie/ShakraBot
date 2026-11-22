@@ -91,21 +91,23 @@ class HKCLiveCog(GroupCog, name="hkc_live"):
     async def check_hkc(self):
         try:
             if CONFIG.live_channel_id is None: return
-            
-            stream = await first(self.twitch.get_streams(user_id=[CONFIG.live_channel_id], stream_type="live"))
-            was_streaming = isinstance(self.bot.activity, Streaming)
-            
+
+            stream = await first(
+                self.twitch.get_streams(user_id=[CONFIG.live_channel_id], stream_type="live")
+            )
+
             if stream is None:
-                if was_streaming:
-                    await self.bot.change_presence(activity=Game(name="Silksong: Sea of Sorrow"))
-                    async for r in HKCLiveRole.all():
-                        guild = self.bot.get_guild(r.guild_id)
-                        if guild is None: continue
-                        role = guild.get_role(r.role_id)
-                        if role is None: continue
-                        member: Member = guild.get_member(self.bot.own_id)  # ty: ignore[invalid-assignment]
-                        if role in member.roles:
-                            await member.remove_roles(role, reason=f"{APP_NAME}: going offline")
+                await self.bot.change_presence(activity=Game(name="Silksong: Sea of Sorrow"))
+                async for r in HKCLiveRole.all():
+                    guild = self.bot.get_guild(r.guild_id)
+                    if guild is None:
+                        continue
+                    role = guild.get_role(r.role_id)
+                    if role is None:
+                        continue
+                    member: Member = guild.get_member(self.bot.own_id)  # ty: ignore[invalid-assignment]
+                    if role in member.roles:
+                        await member.remove_roles(role, reason=f"{APP_NAME}: going offline")
             else:
                 await self.bot.change_presence(activity=Streaming(
                     name="Twitch", 
