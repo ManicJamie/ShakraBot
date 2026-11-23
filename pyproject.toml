@@ -7,7 +7,7 @@ authors = [{ name = "Jamie", email = "jamie@manicjamie.com" }]
 requires-python = ">=3.15.0"
 dependencies = [
     "discord.py~=2.7.1",
-    "speedruncompy>=1.1.1",
+    "speedruncompy>=1.1.2",
     "pytimeparse>=1.1.10",
     "tortoise-orm[accel]>=1.1.9",
     "pydantic>=2.14.4",
