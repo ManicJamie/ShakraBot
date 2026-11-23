@@ -77,6 +77,21 @@ async def create_tag(interaction: Interaction, name: str, content: str, tag: Tag
         )
 
 
+async def tag_search_callback(interaction: Interaction, name: str) -> list[Choice[str]]:
+    if interaction.context.guild:
+        searchfilter = Tag.filter(
+            parent_id=interaction.guild_id, context=TagContext.GUILD, name__icontains=name
+        )
+    else:
+        searchfilter = Tag.filter(
+            parent_id=interaction.user.id, context=TagContext.USER, name__icontains=name
+        )
+    return [
+        Choice(name=choice.name, value=choice.name)
+        for choice in await searchfilter.order_by("name")
+    ][:25]
+
+
 @allowed_contexts(guilds=True)
 @default_permissions(send_messages=True)
 class TagCog(Cog):
@@ -123,23 +138,10 @@ class TagCog(Cog):
 
         await interaction.response.send_message(content=content, view=view, ephemeral=private)
 
-    async def tag_search_callback(self, interaction: Interaction, name: str) -> list[Choice[str]]:
-        if interaction.context.guild:
-            searchfilter = Tag.filter(
-                parent_id=interaction.guild_id, context=TagContext.GUILD, name__icontains=name
-            )
-        else:
-            searchfilter = Tag.filter(
-                parent_id=interaction.user.id, context=TagContext.USER, name__icontains=name
-            )
-        return [
-            Choice(name=choice.name, value=choice.name)
-            for choice in await searchfilter.order_by("name")
-        ][:25]
-
     @default_permissions(manage_channels=True)
     class ManageTagsGroup(Group, name="manage_tags"):
         @slash_cmd()
+        @autocomplete(name=tag_search_callback)
         async def set(self, interaction: Interaction, name: str, content: str | None):
             """Create or update a tag.
 

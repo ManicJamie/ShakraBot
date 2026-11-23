@@ -112,7 +112,7 @@ class SpeedrunRolesCog(Cog):
             )
         
         games = [g.gameId for g in u_summary.userGameRunnerStats]
-        allowed_roles: list[Role] = []
+        allowed_roles: set[Role] = set()
         for entry in sr_role_entries:
             if entry.game_id in games:
                 role = interaction.guild.get_role(entry.role_id)
@@ -120,7 +120,7 @@ class SpeedrunRolesCog(Cog):
                     self.logger.error(f"Role {entry.role_id} is not findable!")
                     await entry.delete()
                     continue
-                allowed_roles.append(role)
+                allowed_roles.add(role)
 
         await interaction.user.add_roles(*allowed_roles, reason="SrRoles grant")
         await interaction.response.send_message(f"You have been given the roles: {', '.join(f'<@&{r.id}>' for r in allowed_roles)}", ephemeral=True)
