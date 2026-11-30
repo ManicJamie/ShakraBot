@@ -15,6 +15,8 @@ import speedruncompy
 from discord import Game, Interaction, TextChannel, Thread, User
 from discord.abc import Messageable
 from discord.app_commands import (
+    AppCommandError,
+    CommandOnCooldown,
     allowed_contexts,
     allowed_installs,
     default_permissions,
@@ -26,8 +28,6 @@ from discord.app_commands import command as slash_cmd
 from discord.ext.commands import (
     Bot,
     Cog,
-    CommandError,
-    CommandOnCooldown,
     Context,
     ExtensionError,
 )
@@ -157,6 +157,7 @@ class Shakra(Bot):
         self.logger.info(f"Logged in as {self.user}")
         guild = self.get_guild(GUILD_IDS[0])
         self.own_id = self.user.id  # ty: ignore[unresolved-attribute]
+        self.tree.on_error = self.on_app_command_error
 
         await self.change_presence(activity=Game(name="Silksong: Sea of Sorrow"))
 
@@ -218,30 +219,36 @@ class Shakra(Bot):
         else:
             await interaction.followup.send(content, ephemeral=True)
 
-    async def on_command_error(self, context: Context[Shakra], exception: CommandError):
-        interaction = context.interaction
+    async def on_app_command_error(self, interaction: Interaction, error: AppCommandError):
         if interaction is not None:
-            if isinstance(exception, CommandOnCooldown):
+            if isinstance(error, CommandOnCooldown):
                 return await interaction.response.send_message(
-                    f"Command is on cooldown; retry after {exception.retry_after:0.}s."
+                    f"Command is on cooldown; retry after {error.retry_after:0.}s."
                 )
 
-            self.logger.error(exception, exc_info=exception)
-            return await interaction.response.send_message(
-                embed=message_embed(
-                    title=f"Unhandled exception in {APP_NAME}!",
-                    description=f"```{str(exception.__repr__())[:4090]}```",
-                    fields=[
-                        (
-                            "",
-                            "If this message doesn't help, consider reporting to <@196347053100630016>",
-                            False,
-                        )
-                    ],
-                )
+            self.logger.error(error, exc_info=error)
+
+            embed = message_embed(
+                title=f"Unhandled exception in {APP_NAME}!",
+                description=f"```\n{str(error.__repr__())[:1600]}```",
+                fields=[
+                    (
+                        "",
+                        "If this message doesn't help, consider reporting to <@196347053100630016>",
+                        False,
+                    )
+                ],
             )
-        else:
-            await super().on_command_error(context, exception)
+            if interaction.response.is_done():
+                await interaction.followup.send(
+                    embed=embed,
+                    ephemeral=True,
+                )
+            else:
+                await interaction.response.send_message(
+                    embed=embed,
+                    ephemeral=True,
+                )
 
 
 # class ShakraTree(CommandTree):

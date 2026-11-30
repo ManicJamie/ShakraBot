@@ -26,7 +26,6 @@ from discord.ui import (
 from discord.utils import MISSING
 
 from ...utils import APP_NAME, ConfirmationModal, message_embed
-from .appeal import AppealsCog
 
 if TYPE_CHECKING:
     from ... import Shakra
@@ -127,7 +126,7 @@ class ModerationCog(Cog):
             )
         await interaction.response.defer(ephemeral=True)
         msg = await do_relay(channel, content)
-        await interaction.followup.send(content=f"Relayed message: {msg.jump_url}")
+        await interaction.followup.send(content=f"Relayed message: {msg.jump_url}", ephemeral=True)
 
     @slash_cmd(name="softban")
     @guild_only
@@ -180,8 +179,8 @@ async def do_softban(member: Member):
     await member.unban(reason="Softban")
 
 
-async def do_relay(channel: Messageable, content: str):
-    await channel.send(content=content)
+async def do_relay(channel: Messageable, content: str) -> Message:
+    return await channel.send(content=content)
 
 
 async def do_relay_edit(message: Message, content: str):

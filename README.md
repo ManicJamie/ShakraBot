@@ -19,7 +19,7 @@ This rewrite moves most functionality (especially admin-only functionality) to t
 - [x] Speedrun.com queue tracking system
     - [ ] (NEW) Maybe sync queue to SRC based on linked profile? 
 - [ ] (NEW) Role selectors using modern Components v2 as an alternative to react roles.
-- [ ] (NEW) Vote aid; only show link to members who press a button, checking they have correct role & recording they clicked.
+- [x] (NEW) Vote aid; only show link to members who press a button, checking they have correct role & recording they clicked.
 - [ ] (NEW) Autoreact in forums
 - [ ] (NEW) _maybe_ Roll-in Sheo/Quirrel functionality alongside HKC live check
 

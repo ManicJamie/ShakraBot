@@ -8,6 +8,7 @@ from tortoise.fields import (
     CharField,
     DatetimeField,
     ForeignKeyField,
+    ForeignKeyRelation,
     IntEnumField,
     IntField,
     JSONField,
@@ -66,16 +67,20 @@ class Ready(Model):
     ready_count = IntField()
 
 
-class RaceVCGroup(Model):
-    id = UUIDField(primary_key=True)
+class RaceChannelGroup(Model):
+    id = IntField(primary_key=True)
     guild_id = IntField()
-    name = CharField(16)
+    name = CharField(32)
+
+    channels: ReverseRelation[RaceChannel]
+
+    class Meta:
+        unique_together = ("guild_id", "name")
 
 
-class RaceVC(Model):
-    group_id = ForeignKeyField("models.RaceVCGroup")
+class RaceChannel(Model):
+    group: ForeignKeyRelation[RaceChannelGroup] = ForeignKeyField(RaceChannelGroup, "channels")
     channel_id = IntField()
-    isTextChannel = BooleanField()
 
     class Meta:
         unique_together = (("group_id", "channel_id"),)
@@ -88,7 +93,7 @@ class RoleMessageModel(Model):
 
 
 class RoleMessageSelector(Model):
-    parent_message = ForeignKeyField("models.RoleMessageModel", "selectors")
+    parent_message = ForeignKeyField(RoleMessageModel, "selectors")
     max_roles = IntField()
     roles: JSONField[list[int]] = JSONField()
 
@@ -122,7 +127,7 @@ class TagDisplayConfig(Model):
     style = IntEnumField(TagLabelStyle)
 
     class Meta:
-        unique_together = ("parent_id", "context")
+        unique_together = (("parent_id", "context"),)
 
 
 class SrRoleEntry(Model):
@@ -146,3 +151,17 @@ class SrcTrackingChannel(Model):
 class HKCLiveRole(Model):
     guild_id = IntField(primary_key=True)
     role_id = IntField()
+
+
+class VoteMessage(Model):
+    message_id = IntField(primary_key=True)
+    vote_url = TextField()
+    role_id = IntField(null=True)
+
+
+class Voter(Model):
+    vote_message: ForeignKeyRelation[VoteMessage] = ForeignKeyField(to=VoteMessage)
+    username = CharField(32)
+
+    class Meta:
+        unique_together = (("vote_message", "username"),)

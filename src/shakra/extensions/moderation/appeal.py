@@ -6,8 +6,8 @@ from discord import (
     Interaction,
     NotFound,
 )
-from discord.app_commands import allowed_contexts
 from discord.app_commands import command as slash_cmd
+from discord.app_commands import dm_only
 from discord.app_commands.checks import cooldown
 from discord.ext.commands import Cog
 from discord.ui import ActionRow, Button, LayoutView, Modal
@@ -55,7 +55,7 @@ class AppealsCog(Cog):
     
     @slash_cmd(name="appeal")
     @cooldown(rate=1, per=30)
-    @allowed_contexts(dms=True, guilds=False, private_channels=False)
+    @dm_only()
     async def appeal(self, interaction: Interaction):
         bans: list[tuple[Guild, BanEntry]] = []
         for g in self.bot.guilds:

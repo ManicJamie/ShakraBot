@@ -88,8 +88,8 @@ async def tag_search_callback(interaction: Interaction, name: str) -> list[Choic
         )
     return [
         Choice(name=choice.name, value=choice.name)
-        for choice in await searchfilter.order_by("name")
-    ][:25]
+        for choice in await searchfilter.order_by("name").limit(25)
+    ]
 
 
 @allowed_contexts(guilds=True)
