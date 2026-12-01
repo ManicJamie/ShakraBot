@@ -300,8 +300,10 @@ class RaceChannelGroupModal(Modal):
 
         await interaction.response.send_message(
             f"Group {self.group.name}: Added {', '.join(f'<#{c}>' for c in to_add)}"
-            + (f" and removed {', '.join(f'<#{c}>' for c in to_delete)}")
-            if len(to_delete) > 0
-            else "",
+            + (
+                (f" and removed {', '.join(f'<#{c}>' for c in to_delete)}")
+                if len(to_delete) > 0
+                else ""
+            ),
             ephemeral=True,
         )

@@ -288,7 +288,13 @@ TORT_CONFIG = {
             "credentials": {"file_path": "db.sqlite3", "journal_mode": "DELETE"},
         }
     },
-    "apps": {"models": {"models": ["shakra.models"], "default_connection": "default"}},
+    "apps": {
+        "models": {
+            "models": ["shakra.models"],
+            "default_connection": "default",
+            "migrations": "shakra.migrations",
+        }
+    },
 }
 
 
