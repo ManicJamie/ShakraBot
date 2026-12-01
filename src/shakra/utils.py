@@ -206,8 +206,8 @@ class ConfirmationModal(Modal):
 
 def get_parent_id(interaction: Interaction) -> tuple[int, bool]:
     """Retrieve the parent id & boolean isGuild"""
-    if interaction.context.guild:
-        return (interaction.guild_id, True)  # ty: ignore[invalid-return-type]
+    if interaction.guild_id is not None:
+        return (interaction.guild_id, True)
     return (interaction.user.id, False)
 
 

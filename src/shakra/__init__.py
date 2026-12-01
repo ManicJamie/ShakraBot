@@ -156,7 +156,7 @@ class Shakra(Bot):
         self.cmd_failure_handlers = []
         self.logger.info(f"Logged in as {self.user}")
         guild = self.get_guild(GUILD_IDS[0])
-        self.own_id = self.user.id  # ty: ignore[unresolved-attribute]
+        self.own_id = self.user.id  # ty: ignore[missing-union-attribute]
         self.tree.on_error = self.on_app_command_error
 
         await self.change_presence(activity=Game(name="Silksong: Sea of Sorrow"))

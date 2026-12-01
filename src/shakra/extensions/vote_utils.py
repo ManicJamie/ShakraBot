@@ -1,5 +1,6 @@
 import csv
 import io
+from encodings.utf_8 import StreamWriter
 
 from discord import (
     AllowedMentions,
@@ -27,17 +28,18 @@ async def setup(bot: Shakra):
     bot.add_view(VoteMessageView())
     bot.add_view(VoteMessageClosed())
 
+
 @guild_only
 @default_permissions(manage_channels=True)
 class VoteUtilsCog(GroupCog, name="votes"):
     def __init__(self, bot: Shakra):
         self.bot = bot
-    
+
     @command()
     async def create(self, interaction: Interaction):
         """Create a new vote, with per-user checking."""
         await interaction.response.send_modal(CreateVoteModal(self.bot))
-    
+
     @command()
     async def read(self, interaction: Interaction, message: MessageT):
         """Get a .csv file with all users who accessed the vote URL.
@@ -45,17 +47,20 @@ class VoteUtilsCog(GroupCog, name="votes"):
         Args:
             message (Message): URL to the vote message
         """
-        
         voters = await Voter.filter(vote_message_id=message.id)
-        
-        if len(voters) <= 0:
-            await interaction.response.send_message("No voters found! Check the message ID is correct.", ephemeral=True)
+
+        if len(voters) == 0:
+            await interaction.response.send_message(
+                "No voters found! Check the message ID is correct.", ephemeral=True
+            )
             return
-        
-        with io.StringIO() as string_buffer:
-            writer = csv.writer(string_buffer)
+
+        with io.BytesIO() as file_buffer:
+            writer = csv.writer(StreamWriter(file_buffer))
             writer.writerows([v.username] for v in voters)
-            file = File(string_buffer.buffer.read(), filename="voters.csv")
+
+            with io.BytesIO(file_buffer.getvalue()) as byte_buffer:
+                file = File(byte_buffer, filename="voters.csv")
         
         await interaction.response.send_message(file=file)
     

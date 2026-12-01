@@ -19,8 +19,8 @@ class GuildGearConfig(Model):
     guild_id = IntField()
     gear_id = CharField(32)
     enabled = BooleanField()
-    
-    class Meta:  # ty: ignore[invalid-attribute-override]
+
+    class Meta:  # ty: ignore[incompatible-attribute-override]
         unique_together = (("guild_id", "gear_id"), )
         ordering = ["name"]  # noqa: RUF012
 

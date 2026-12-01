@@ -1,4 +1,4 @@
-# ty: ignore[invalid-attribute-override]
+# ty: ignore[incompatible-attribute-override]
 
 from enum import IntEnum
 
