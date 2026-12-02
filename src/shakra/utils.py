@@ -12,6 +12,7 @@ from discord import (
     File,
     Interaction,
     Message,
+    PartialEmoji,
     PartialMessage,
     PartialMessageable,
     Permissions,
@@ -21,7 +22,11 @@ from discord import (
     VoiceChannel,
 )
 from discord.app_commands import MissingPermissions, Transform, Transformer, check
-from discord.ext.commands import BadArgument, Context, Converter
+from discord.ext.commands import (
+    BadArgument,
+    Context,
+    Converter,
+)
 from discord.ui import (
     ActionRow,
     Button,
@@ -31,6 +36,7 @@ from discord.ui import (
     Modal,
     TextDisplay,
 )
+from emoji import is_emoji
 from pytimeparse.timeparse import timeparse
 from speedruncompy import Game, GetSearch
 
@@ -40,7 +46,7 @@ if TYPE_CHECKING:
 
 GUILD_IDS = [1113528044347469984]
 
-APP_NAME = "Shakra"
+APP_NAME = "Hornet"
 """Name as displayed by the application in messages"""
 APP_ID = "shakra"
 """Name as displayed in logs"""
@@ -231,6 +237,17 @@ MessageableChannel = (
 
 class PartialMessageTransformer(Transformer):
     async def transform(self, interaction: Interaction, value: str) -> PartialMessage:
+        guild_id, channel_id, message_id = self._get_id_matches(value)
+
+        if interaction.guild is None or interaction.guild_id != guild_id:
+            raise TypeError("Cannot get a channel outside its server!")
+
+        channel = interaction.client.get_partial_messageable(channel_id, guild_id=guild_id)
+
+        return PartialMessage(channel=channel, id=message_id)
+
+    @staticmethod
+    def _get_id_matches(value: str) -> tuple[int, int, int]:
         matches = MESSAGE_URL_RE.match(value)
         if matches is None:
             raise ValueError("Must be a message URL!")
@@ -239,15 +256,7 @@ class PartialMessageTransformer(Transformer):
         channel_id = int(matches.group("channel_id"))
         message_id = int(matches.group("message_id"))
 
-        if interaction.guild is None or interaction.guild_id != guild_id:
-            raise TypeError("Cannot get a channel outside its server!")
-
-        channel = interaction.guild.get_channel_or_thread(channel_id)
-
-        if not isinstance(channel, MessageableChannel):
-            raise TypeError(f"No channel found with id {channel_id}")
-
-        return PartialMessage(channel=channel, id=message_id)
+        return (guild_id, channel_id, message_id)
 
 
 PartialMessageT = Transform[PartialMessage, PartialMessageTransformer]
@@ -258,3 +267,26 @@ class MessageTransformer(Transformer):
         return await partial.fetch()
 
 MessageT = Transform[Message, MessageTransformer]
+
+
+class PartialEmojiTransformer(Transformer):
+    async def transform(self, interaction: Interaction, value: str) -> PartialEmoji:
+        emoji = PartialEmoji.from_str(value.strip(), client=interaction.client)
+        if (
+            emoji.is_custom_emoji()
+            or (len(value) == 1 and 0x1F1E6 <= ord(value) <= 0x1F1FF)
+            or is_emoji(emoji.name)
+        ):
+            return emoji
+        else:
+            raise ValueError("Could not recognise this as an emoji!")
+
+
+PartialEmojiT = Transform[PartialEmoji, PartialEmojiTransformer]
+
+
+class EmojiTransformer(Transformer):
+    async def transform(self, interaction: Interaction, value: str):
+        emoji = await PartialEmojiTransformer().transform(interaction, value)
+        if not emoji.is_custom_emoji():
+            raise ValueError("Cannot convert a unicode emoji! PartialEmoji may be sufficient.")

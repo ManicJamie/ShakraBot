@@ -30,14 +30,14 @@ from discord.ext.commands import Cog, Context, GroupCog, cooldown, hybrid_comman
 from discord.ui import ChannelSelect, Label, Modal, TextInput
 from tortoise.expressions import Q
 
-from ..models import RaceChannel, RaceChannelGroup, Ready
-from ..utils import ConfirmationModal, DurationConverter
+from ..models import GuildConfig, RaceChannel, RaceChannelGroup, Ready
+from ..utils import APP_NAME, ConfirmationModal, DurationConverter, PartialEmojiT
 
 if TYPE_CHECKING:
     from .. import Shakra
 
 
-READY_EMOJI = "🇷"
+READY_EMOJI = PartialEmoji.from_str("🇷")
 READY_COUNTDOWN = 15
 
 logger = logging.getLogger("discord.shakra.race_utils")
@@ -71,10 +71,18 @@ class RaceUtilsCog(Cog):
     def __init__(self, bot: Shakra) -> None:
         self.bot = bot
 
+    async def get_ready_emoji(self, guild_id: int | None) -> PartialEmoji:
+        guild_config = await GuildConfig.get_or_none(guild_id=guild_id)
+        return (
+            READY_EMOJI
+            if (guild_config is None or guild_config.ready_emoji == "")
+            else PartialEmoji.from_str(guild_config.ready_emoji)
+        )
+
     @Cog.listener("on_raw_reaction_add")
     async def ready_handler(self, payload: RawReactionActionEvent):
-        if payload.emoji != PartialEmoji.from_str(READY_EMOJI):
-            return  # TODO: per-guild config here
+        if payload.emoji != await self.get_ready_emoji(payload.guild_id):
+            return
 
         if (ready := await Ready.get_or_none(id=payload.message_id)) is None:
             return
@@ -83,7 +91,7 @@ class RaceUtilsCog(Cog):
             return
         ready_msg = await channel.fetch_message(payload.message_id)
 
-        for reaction in filter(lambda x: READY_EMOJI == str(x.emoji), ready_msg.reactions):
+        for reaction in filter(lambda x: str(payload.emoji) == str(x.emoji), ready_msg.reactions):
             if reaction.count > ready.ready_count:
                 exit_time = int(time.time() + 15)
                 msg = await ready_msg.reply(f"<t:{exit_time}:R>")
@@ -100,9 +108,12 @@ class RaceUtilsCog(Cog):
     @allowed_contexts(guilds=True, dms=True)
     @cooldown(1, 10)
     async def ready(self, ctx: Context, count: int):
-        msg = await ctx.reply(READY_EMOJI, mention_author=False)
+        guild_id = ctx.guild.id if ctx.guild is not None else None
+        ready_emoji = await self.get_ready_emoji(guild_id)
+
+        msg = await ctx.reply(str(ready_emoji), mention_author=False)
         await Ready.create(id=msg.id, ready_count=count)
-        await msg.add_reaction(READY_EMOJI)
+        await msg.add_reaction(ready_emoji)
 
     @command()
     @autocomplete(group=group_search_callback)
@@ -175,6 +186,28 @@ class ManageRaceUtilsCog(GroupCog, name="manage_racing"):
 
     def __init__(self, bot: Shakra) -> None:
         self.bot = bot
+
+    @command(name="set_ready_emote")
+    async def set_ready_emote(self, interaction: Interaction, emoji: PartialEmojiT):
+        """Set the emote that will be used by /ready in this server.
+
+        Args:
+            emoji (PartialEmoji): Emoji representing "Ready"
+        """
+        assert interaction.guild is not None
+
+        if emoji.id is not None and interaction.client.get_emoji(emoji.id) is None:
+            await interaction.response.send_message(
+                f"Cannot use {emoji} - ensure this emoji is visible to {APP_NAME}.",
+                ephemeral=True,
+            )
+            return
+
+        config, _ = await GuildConfig.get_or_create(guild_id=interaction.guild.id)
+        config.ready_emoji = str(emoji)
+        await config.save()
+
+        await interaction.response.send_message(f"Updated ready emoji to {emoji}!", ephemeral=True)
 
     @command(name="set_group")
     @autocomplete(name=group_search_callback)

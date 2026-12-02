@@ -12,6 +12,7 @@ dependencies = [
     "tortoise-orm[accel]>=1.1.9",
     "pydantic>=2.14.4",
     "orjson>=3.13.0",
+    "emoji>=2.16.0"
 ]
 
 [project.optional-dependencies]
@@ -20,14 +21,14 @@ voice = [
     "davey>=0.2.0",
 ]
 twitch = [
-    "twitchAPI>=4.5.0"
+    "twitchAPI>=4.6.0"
 ]
 
 [project.scripts]
 shakra = "shakra:main"
 
 [build-system]
-requires = ["uv_build>=0.13.10"]
+requires = ["uv_build>=0.13.12"]
 build-backend = "uv_build"
 
 [tool.tortoise]

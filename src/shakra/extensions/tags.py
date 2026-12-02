@@ -6,6 +6,7 @@ from discord import ButtonStyle, Emoji, Interaction, PartialEmoji, TextStyle
 from discord.app_commands import (
     Choice,
     Group,
+    Range,
     allowed_contexts,
     autocomplete,
     default_permissions,
@@ -136,13 +137,20 @@ class TagCog(Cog):
                 )
                 content = tag.content
 
-        await interaction.response.send_message(content=content, view=view, ephemeral=private)
+        if len(content) > 2000:
+            await interaction.response.send_message(
+                "This tag is too long to send! Please contact a moderator.", ephemeral=True
+            )
+        else:
+            await interaction.response.send_message(content=content, view=view, ephemeral=private)
 
     @default_permissions(manage_channels=True)
     class ManageTagsGroup(Group, name="manage_tags"):
         @slash_cmd()
         @autocomplete(name=tag_search_callback)
-        async def set(self, interaction: Interaction, name: str, content: str | None):
+        async def set(
+            self, interaction: Interaction, name: str, content: Range[str, 1, 2000] | None
+        ):
             """Create or update a tag.
 
             Args:
@@ -333,8 +341,9 @@ class TagSetModal(Modal):
         self.content_input = TextInput(
             style=TextStyle.long,
             min_length=1,
+            max_length=2000,
             placeholder="Content of the tag",
-            default=tag_content
+            default=tag_content,
         )
         self.add_item(Label(
             text="Tag content",

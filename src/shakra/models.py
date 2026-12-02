@@ -29,6 +29,8 @@ class GuildConfig(Model):
     ticket_tag_id = IntField(null=True)
     appeal_tag_id = IntField(null=True)
 
+    ready_emoji = TextField(null=True)
+
 
 class MuteTier(Model):
     guild_id = IntField()

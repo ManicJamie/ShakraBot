@@ -260,6 +260,15 @@ voice = [
 ]
 
 [[package]]
+name = "emoji"
+version = "2.16.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/34/01/a25a9c13e2f8945d06b219e08e88a5dd8a504ad1a79f872f25d6814f498c/emoji-2.16.0.tar.gz", hash = "sha256:ff9e9b1c48389ef78ed1787e7693c555e84e6bb9bac16be1fd65e1616dbf80c8", size = 617905, upload-time = "2026-09-16T19:47:57.051Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fd/8a/75e3177f374877b19dd3112820b071836ad1100f9f58424630b4783519bc/emoji-2.16.0-py3-none-any.whl", hash = "sha256:c4230d80640def9071599ff56b1b5950fe13a2a94c0da98c5deab12431b24330", size = 610912, upload-time = "2026-09-16T19:47:55.507Z" },
+]
+
+[[package]]
 name = "enum-tools"
 version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
@@ -542,6 +551,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "discord-py" },
+    { name = "emoji" },
     { name = "orjson" },
     { name = "pydantic" },
     { name = "pytimeparse" },
@@ -563,12 +573,13 @@ requires-dist = [
     { name = "davey", marker = "extra == 'voice'", specifier = ">=0.2.0" },
     { name = "discord-py", specifier = "~=2.7.1" },
     { name = "discord-py", extras = ["voice"], marker = "extra == 'voice'", specifier = "~=2.7.1" },
+    { name = "emoji", specifier = ">=2.16.0" },
     { name = "orjson", specifier = ">=3.13.0" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pytimeparse", specifier = ">=1.1.10" },
     { name = "speedruncompy", specifier = ">=1.1.2" },
     { name = "tortoise-orm", extras = ["accel"], specifier = ">=1.1.9" },
-    { name = "twitchapi", marker = "extra == 'twitch'", specifier = ">=4.5.0" },
+    { name = "twitchapi", marker = "extra == 'twitch'", specifier = ">=4.6.0" },
 ]
 provides-extras = ["voice", "twitch"]
 
@@ -610,7 +621,7 @@ accel = [
 
 [[package]]
 name = "twitchapi"
-version = "4.5.0"
+version = "4.6.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -618,9 +629,9 @@ dependencies = [
     { name = "python-dateutil" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b0/09/894e49db07bc2ba58193f3e5377c53b674195124025cd1d8b142dda26f81/twitchapi-4.5.0.tar.gz", hash = "sha256:06849800c5931d6b6e5d817a2ada7a18d55fa0d0af1dc3109ea6c699a71f8db7", size = 111278, upload-time = "2025-05-23T12:50:22.558Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/11/7c/442ecc951cd48ac8bf01e7c38b0037f4e3f5c762d13b50495436c6991245/twitchapi-4.6.0.tar.gz", hash = "sha256:ad4b15ee13a5884dddb793a846c759c526247de581e9142d154d735856e12c15", size = 112510, upload-time = "2026-11-29T20:43:39.119Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/84/f6/00ba809687db199105a6bbbe8e861625ce3c9739ef32e0bb2b30e051ce66/twitchapi-4.5.0-py3-none-any.whl", hash = "sha256:b54486f72d6a3ebb235b11b53d08d092418563f3f4c48c07f5d0c396d3a9178b", size = 116879, upload-time = "2025-05-23T12:50:20.926Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/bc/66a868f62199f90ee589890c47cf2bcd0543884bcd8a9b38ed28ad04838f/twitchapi-4.6.0-py3-none-any.whl", hash = "sha256:3d34e00e93fe04bc54616102f8af885de4ce9b3f6e4012f0666a0ca59dd79062", size = 117983, upload-time = "2026-11-29T20:43:37.733Z" },
 ]
 
 [[package]]

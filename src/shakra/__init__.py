@@ -316,7 +316,7 @@ async def hook():
     logging.getLogger().addHandler(fileHandler)
 
     await Tortoise.init(config=TORT_CONFIG)
-    await Tortoise.generate_schemas()  # TODO: make robust
+    await Tortoise.generate_schemas()  # TODO: auto-apply migrations
 
     intents = discord.Intents.default()
 
